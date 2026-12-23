@@ -22,7 +22,7 @@
   $("theme").onclick=function(){
     var cur=root.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
     var next=cur==="dark"?"light":"dark";root.setAttribute("data-theme",next);
-    try{localStorage.setItem("watchlist.theme",next)}catch(e){}
+    try{localStorage.setItem("watchlist.theme",next)}catch(e){}icon();
   };
 
   // genre filter options
@@ -158,6 +158,7 @@
     var li=e.target.closest("li");if(li)choose(items[+li.getAttribute("data-i")]);
   });
 
-  icon();   window.WL={get:function(){return films},set:function(a){films=a||[];try{localStorage.setItem(KEY,JSON.stringify(films))}catch(e){}render()}};
+  icon();
+  window.WL={get:function(){return films},set:function(a){films=a||[];try{localStorage.setItem(KEY,JSON.stringify(films))}catch(e){}render()}};
   load();render();
 })();
