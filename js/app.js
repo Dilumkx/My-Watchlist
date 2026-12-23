@@ -15,6 +15,10 @@
   // theme
   var root=document.documentElement;
   try{var th=localStorage.getItem("watchlist.theme");if(th)root.setAttribute("data-theme",th)}catch(e){}
+  var SUN='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  var MOON='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  function eff(){return root.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}
+  function icon(){$("theme").innerHTML=eff()==="dark"?SUN:MOON}
   $("theme").onclick=function(){
     var cur=root.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
     var next=cur==="dark"?"light":"dark";root.setAttribute("data-theme",next);
@@ -52,8 +56,8 @@
       var h=hue(f.title);
       var stars="";for(var i=1;i<=5;i++)stars+='<button type="button" data-a="rate" data-n="'+i+'" class="'+(i<=(f.rating||0)?"on":"")+'" aria-label="Rate '+i+' of 5">★</button>';
       var opts=STATUS.map(function(s){return'<option value="'+s[0]+'"'+(f.status===s[0]?" selected":"")+">"+s[1]+"</option>"}).join("");
-      var meta=[f.type==="series"?"Series":"",f.year,f.genre].filter(Boolean).map(esc).join(", ");
-      return'<li class="card" data-id="'+f.id+'"><div class="stub" style="background:hsl('+h+',45%,32%)">'+esc(f.title.charAt(0).toUpperCase())+(f.poster?'<img src="https://image.tmdb.org/t/p/w185'+f.poster+'" alt="" loading="lazy">':'')+'</div><div class="body"><div class="top"><h3 class="name">'+esc(f.title)+'</h3><button type="button" class="pri" data-a="pri" aria-pressed="'+!!f.prio+'" aria-label="Mark as must watch">★</button></div><p class="meta">'+meta+'</p><div class="actions"><select data-a="status" aria-label="Status">'+opts+'</select><span class="stars">'+stars+'</span><button type="button" class="del" data-a="del">Remove</button></div></div></li>';
+      var meta=[f.year,f.genre].filter(Boolean).map(esc).join(", ");
+      return'<li class="card" data-id="'+f.id+'"><div class="stub" style="background:hsl('+h+',45%,32%)">'+esc(f.title.charAt(0).toUpperCase())+(f.poster?'<img src="https://image.tmdb.org/t/p/w185'+f.poster+'" alt="" loading="lazy">':'')+'<span class="tag">'+(f.status==="done"?"Watched":f.status==="watching"?"Watching":"To watch")+'</span>'+(f.type==="series"?'<span class="tag ty">Series</span>':'')+'</div><div class="body"><div class="top"><h3 class="name">'+esc(f.title)+'</h3><button type="button" class="pri" data-a="pri" aria-pressed="'+!!f.prio+'" aria-label="Mark as must watch">★</button></div><p class="meta">'+meta+'</p><div class="actions"><select data-a="status" aria-label="Status">'+opts+'</select><span class="stars">'+stars+'</span><button type="button" class="del" data-a="del">Remove</button></div></div></li>';
     }).join("");
   }
 
@@ -154,6 +158,6 @@
     var li=e.target.closest("li");if(li)choose(items[+li.getAttribute("data-i")]);
   });
 
-  window.WL={get:function(){return films},set:function(a){films=a||[];try{localStorage.setItem(KEY,JSON.stringify(films))}catch(e){}render()}};
+  icon();   window.WL={get:function(){return films},set:function(a){films=a||[];try{localStorage.setItem(KEY,JSON.stringify(films))}catch(e){}render()}};
   load();render();
 })();
