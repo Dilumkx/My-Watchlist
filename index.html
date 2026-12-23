@@ -46,6 +46,17 @@
 <ul id="list"></ul>
 </main>
 
+<button class="fab" id="theme" type="button" aria-label="Switch light or dark mode"></button>
+
+<dialog id="prof" aria-label="Profile">
+<div class="ptop"><div class="av" id="bigav"></div><div class="pn"><input type="text" id="pname" maxlength="24" aria-label="Display name"><p class="pmail" id="pmail"></p></div></div>
+<div class="plab">Avatar colour</div><div class="sw" id="psw"></div>
+<div class="plab">Your stats</div><div class="pgrid" id="pstats"></div>
+<div class="plab" id="pbarlab">Progress</div><div class="pbar"><i id="pfill"></i></div>
+<p class="amsg" id="pmsg" role="status"></p>
+<div class="row"><button class="ghost" id="pout" type="button">Sign out</button><span><button class="ghost" id="pclose" type="button">Close</button> <button class="primary" id="psave" type="button">Save</button></span></div>
+</dialog>
+  
 <dialog id="auth"><h2>Sign in</h2><p class="sub">Save your watchlist online and open it on any device.</p>
 <div id="authf"><input type="email" id="em" placeholder="Email" autocomplete="email" aria-label="Email"><input type="password" id="pw" placeholder="Password (min 6 characters)" autocomplete="current-password" aria-label="Password"><p class="amsg" id="amsg" role="status"></p>
 <div class="row"><button type="button" class="ghost" id="acancel">Cancel</button><button type="button" class="ghost" id="asignup">Create account</button><button type="button" class="primary" id="alogin">Log in</button></div></div></dialog>
