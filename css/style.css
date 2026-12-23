@@ -45,7 +45,7 @@ ul{list-style:none;margin:0;padding:0}
 .pri{background:none;border:0;font-size:1.3rem;line-height:1;padding:2px;color:var(--line)}
 .pri[aria-pressed=true]{color:var(--accent)}
 .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.actions select{width:auto;padding:6px 10px}
+.actions select{width:100%;padding:6px 10px}
 .stars button{background:none;border:0;padding:0 1px;font-size:1.2rem;color:var(--line)}
 .stars button.on{color:var(--accent)}
 .del{margin-left:auto;background:none;border:0;color:var(--muted);padding:6px}
@@ -70,6 +70,7 @@ dialog .row{display:flex;gap:8px;margin-top:16px;justify-content:flex-end}
 #auth input{width:100%;margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .amsg{color:var(--muted);min-height:1.4em;margin:10px 0 0;font-size:.9rem}
 #auth .row{flex-wrap:wrap}
+
 .tag{position:absolute;top:8px;left:8px;z-index:1;background:rgba(0,0,0,.6);color:#fff;font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:99px}
 .tag.ty{left:auto;right:8px;background:var(--accent);color:var(--accent-ink)}
 .fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);color:var(--text);box-shadow:0 6px 20px rgba(0,0,0,.35);z-index:20;padding:0}
