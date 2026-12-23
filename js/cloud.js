@@ -9,10 +9,10 @@
   function msg(t){$("amsg").textContent=t}
   function paint(t){
     if(!user){acct.innerHTML='<button class="ghost" id="signin" type="button">Sign in</button>';$("signin").onclick=function(){msg("");$("auth").showModal();$("em").focus()};return}
-    acct.innerHTML='<span class="who">'+esc(user.email)+'</span><span id="note">'+esc(t||"")+'</span><button class="ghost" id="signout" type="button">Sign out</button>';
+    acct.innerHTML='<button class="chip" id="chip" type="button" aria-label="Open profile"><span class="av" style="background:'+pcolor()+'">'+esc(ini(pname()))+'</span><span class="nm">'+esc(pname())+'</span></button><span class="nt" id="note">'+esc(t||"")+'</span>';
     $("chip").onclick=openProf;
   }
-    // ---- profile (name + avatar colour are kept in the Supabase user's metadata) ----
+  // ---- profile (name + avatar colour are kept in the Supabase user's metadata) ----
   var COLORS=["#3a7bd5","#2e9e83","#c4562d","#8b5cc6","#c2447a","#6b7f2a"], draft=null;
   function umeta(){return (user&&user.user_metadata)||{}}
   function pname(){return umeta().display_name||(user.email||"").split("@")[0]||"You"}
@@ -50,13 +50,24 @@
       if(r.data.session)$("auth").close();else msg("Account created. Check your email to confirm it, then log in.");
     });
   }
-  $("alogin").onclick=login;   $("psw").onclick=function(e){var b=e.target.closest("button");if(!b)return;draft.color=b.getAttribute("data-c");paintDraft()};   $("pname").oninput=function(){$("bigav").textContent=ini($("pname").value)};   $("pclose").onclick=function(){$("prof").close()};   $("pout").onclick=function(){$("prof").close();sb.auth.signOut()};   $("psave").onclick=function(){     $("pmsg").textContent="Saving...";     sb.auth.updateUser({data:{display_name:$("pname").value.trim()||pname(),avatar_color:draft.color}}).then(function(r){       if(r.error){$("pmsg").textContent=r.error.message;return}       user=r.data.user;paint();$("prof").close();     });   };$("asignup").onclick=signup;$("acancel").onclick=function(){$("auth").close()};
+  $("alogin").onclick=login;
+  $("psw").onclick=function(e){var b=e.target.closest("button");if(!b)return;draft.color=b.getAttribute("data-c");paintDraft()};
+  $("pname").oninput=function(){$("bigav").textContent=ini($("pname").value)};
+  $("pclose").onclick=function(){$("prof").close()};
+  $("pout").onclick=function(){$("prof").close();sb.auth.signOut()};
+  $("psave").onclick=function(){
+    $("pmsg").textContent="Saving...";
+    sb.auth.updateUser({data:{display_name:$("pname").value.trim()||pname(),avatar_color:draft.color}}).then(function(r){
+      if(r.error){$("pmsg").textContent=r.error.message;return}
+      user=r.data.user;paint();$("prof").close();
+    });
+  };$("asignup").onclick=signup;$("acancel").onclick=function(){$("auth").close()};
   [$("em"),$("pw")].forEach(function(el){el.addEventListener("keydown",function(e){if(e.key==="Enter")login()})});
 
   function push(list){
     if(!user)return;
     sb.from("watchlists").upsert({user_id:user.id,data:list,updated_at:new Date().toISOString()})
-      .then(function(r){note(r.error?"Save failed":"Saved")}).catch(function(){note("Save failed")});
+      .then(function(r){if(r.error)console.error(r.error);note(r.error?"Save failed: "+r.error.message:"Saved")}).catch(function(){note("Save failed")});
   }
   window.cloudPush=function(list){
     if(!user||!ready)return;
@@ -68,7 +79,7 @@
     if(user&&user.id===u.id)return;
     user=u;ready=false;paint("Syncing...");
     sb.from("watchlists").select("data").eq("user_id",u.id).maybeSingle().then(function(r){
-      if(r.error){note("Sync failed (is the SQL table created?)");return}
+      if(r.error){console.error(r.error);note("Sync failed: "+r.error.message);return}
       var cloud=(r.data&&Array.isArray(r.data.data))?r.data.data:[];
       var first=true;try{first=localStorage.getItem(SYNCED)!==u.id}catch(e){}
       var out=cloud;
