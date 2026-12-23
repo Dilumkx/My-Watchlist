@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Watchlist</title>
+<meta name="claude:search" content="A personal film watchlist app. Add films with year, genre and streaming platform, mark them as want to watch, watching or watched, rate them, star priorities, search, filter, sort and pick a random film. Dark cinema look styled like ticket stubs, with a light mode. Similar to Letterboxd lists or a to-watch tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+<header>
+  <div><h1>My Watchlist</h1><p class="sub">Films and series you want to watch, all in one place.</p></div>
+  <div class="hdr-r"><div class="acct" id="acct"></div><button class="ghost" id="theme" type="button" aria-label="Switch light or dark mode">Theme</button></div>
+</header>
+
+<form id="add" autocomplete="off">
+  <div class="t ac"><input type="text" id="title" placeholder="Film or series title (start typing for suggestions)" required maxlength="120" aria-label="Film title"><ul id="sug" role="listbox" hidden></ul></div>
+  <select class="ty" id="type" aria-label="Type"><option value="film">Film</option><option value="series">Series</option></select>
+  <input class="y" type="number" id="year" placeholder="Year" min="1888" max="2100" aria-label="Year">
+  <select class="g" id="genre" aria-label="Genre">
+    <option>Action</option><option>Comedy</option><option>Drama</option><option>Horror</option><option>Thriller</option><option>Sci-Fi</option><option>Romance</option><option>Animation</option><option>Documentary</option><option>Other</option>
+  </select>
+  
+  <div class="row">
+    <label class="chk"><input type="checkbox" id="prio"> Must watch</label>
+    <button class="primary" type="submit">Add film</button>
+  </div>
+</form>
+
+<div class="tabs" id="tabs" role="group" aria-label="Filter by status"></div>
+
+<div class="bar">
+  <input type="search" id="q" placeholder="Search films" aria-label="Search films">
+  <select id="gf" aria-label="Filter by genre"></select>
+  <select id="tf" aria-label="Filter by type"><option value="">Films + series</option><option value="film">Films</option><option value="series">Series</option></select>
+  <select id="sort" aria-label="Sort">
+    <option value="added">Newest added</option><option value="rating">Top rated</option><option value="year">Release year</option><option value="title">Title A–Z</option>
+  </select>
+  <button class="ghost" id="rand" type="button">Pick for me</button>
+</div>
+
+<p class="stats" id="stats"></p>
+<ul id="list"></ul>
+</main>
+
+<dialog id="auth"><h2>Sign in</h2><p class="sub">Save your watchlist online and open it on any device.</p>
+<div id="authf"><input type="email" id="em" placeholder="Email" autocomplete="email" aria-label="Email"><input type="password" id="pw" placeholder="Password (min 6 characters)" autocomplete="current-password" aria-label="Password"><p class="amsg" id="amsg" role="status"></p>
+<div class="row"><button type="button" class="ghost" id="acancel">Cancel</button><button type="button" class="ghost" id="asignup">Create account</button><button type="button" class="primary" id="alogin">Log in</button></div></div></dialog>
+
+<dialog id="dlg"><h2 id="dt"></h2><p id="dm" class="sub"></p><div class="row"><button class="ghost" id="again" type="button">Pick again</button><button class="primary" id="close" type="button">Close</button></div></dialog>
+
+<script src="js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/app.js"></script>
+<script src="js/cloud.js"></script>
+</body>
+</html>
