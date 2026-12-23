@@ -10,7 +10,31 @@
   function paint(t){
     if(!user){acct.innerHTML='<button class="ghost" id="signin" type="button">Sign in</button>';$("signin").onclick=function(){msg("");$("auth").showModal();$("em").focus()};return}
     acct.innerHTML='<span class="who">'+esc(user.email)+'</span><span id="note">'+esc(t||"")+'</span><button class="ghost" id="signout" type="button">Sign out</button>';
-    $("signout").onclick=function(){sb.auth.signOut()};
+    $("chip").onclick=openProf;
+  }
+    // ---- profile (name + avatar colour are kept in the Supabase user's metadata) ----
+  var COLORS=["#3a7bd5","#2e9e83","#c4562d","#8b5cc6","#c2447a","#6b7f2a"], draft=null;
+  function umeta(){return (user&&user.user_metadata)||{}}
+  function pname(){return umeta().display_name||(user.email||"").split("@")[0]||"You"}
+  function pcolor(){return umeta().avatar_color||COLORS[(user.email||"").length%COLORS.length]}
+  function ini(n){return (String(n).trim().charAt(0)||"?").toUpperCase()}
+  function paintDraft(){
+    var b=$("bigav");b.style.background=draft.color;b.textContent=ini($("pname").value);
+    $("psw").innerHTML=COLORS.map(function(c){return'<button type="button" style="background:'+c+'" data-c="'+c+'" aria-pressed="'+(c===draft.color)+'" aria-label="Avatar colour"></button>'}).join("");
+  }
+  function openProf(){
+    draft={color:pcolor()};
+    $("pname").value=pname();$("pmail").textContent=user.email;$("pmsg").textContent="";paintDraft();
+    var l=WL.get(),done=l.filter(function(f){return f.status==="done"}),rated=l.filter(function(f){return f.rating});
+    var avg=rated.length?(rated.reduce(function(a,f){return a+f.rating},0)/rated.length).toFixed(1):"-";
+    var gc={};done.forEach(function(f){gc[f.genre]=(gc[f.genre]||0)+1});
+    var top=Object.keys(gc).sort(function(a,b){return gc[b]-gc[a]})[0]||"-";
+    var series=l.filter(function(f){return f.type==="series"}).length;
+    $("pstats").innerHTML=[[l.length,"Titles in list"],[done.length,"Watched"],[avg,"Average rating"],[top,"Top genre"],[(l.length-series)+" / "+series,"Films / Series"],[l.length-done.length,"Still to watch"]]
+      .map(function(x){return'<div class="pst"><b>'+esc(x[0])+'</b><span>'+x[1]+'</span></div>'}).join("");
+    var pct=l.length?Math.round(100*done.length/l.length):0;
+    $("pbarlab").textContent="Progress: "+pct+"% watched";$("pfill").style.width=pct+"%";
+    $("prof").showModal();
   }
   function creds(){return{email:$("em").value.trim(),password:$("pw").value}}
   function login(){
@@ -26,7 +50,7 @@
       if(r.data.session)$("auth").close();else msg("Account created. Check your email to confirm it, then log in.");
     });
   }
-  $("alogin").onclick=login;$("asignup").onclick=signup;$("acancel").onclick=function(){$("auth").close()};
+  $("alogin").onclick=login;   $("psw").onclick=function(e){var b=e.target.closest("button");if(!b)return;draft.color=b.getAttribute("data-c");paintDraft()};   $("pname").oninput=function(){$("bigav").textContent=ini($("pname").value)};   $("pclose").onclick=function(){$("prof").close()};   $("pout").onclick=function(){$("prof").close();sb.auth.signOut()};   $("psave").onclick=function(){     $("pmsg").textContent="Saving...";     sb.auth.updateUser({data:{display_name:$("pname").value.trim()||pname(),avatar_color:draft.color}}).then(function(r){       if(r.error){$("pmsg").textContent=r.error.message;return}       user=r.data.user;paint();$("prof").close();     });   };$("asignup").onclick=signup;$("acancel").onclick=function(){$("auth").close()};
   [$("em"),$("pw")].forEach(function(el){el.addEventListener("keydown",function(e){if(e.key==="Enter")login()})});
 
   function push(list){
